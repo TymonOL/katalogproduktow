@@ -28,6 +28,10 @@ namespace katalogproduktow
 
         public string Kategoria { get; set; } = "";
 
+        public double WartoscMagazynu
+        {
+            get { return Cena * Ilosc; }
+        }
         //public override string ToString()
         //{
         //    return $"{Nazwa} ({Kategoria}): {Cena:F2} zł, Ilość: {Ilosc}";
