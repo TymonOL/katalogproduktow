@@ -17,9 +17,28 @@ namespace katalogproduktow
             Produkty.Add(new Produkt { Nazwa = "Laptop", Cena = 2500, Ilosc = 5, Kategoria = "Elektronika" });
             Produkty.Add(new Produkt { Nazwa = "Koszula", Cena = 120, Ilosc = 10, Kategoria = "Odzież" });
             //ListaProduktów.ItemsSource = produkty;
+
+
+            List<Produkt> tanieProdukty = new List<Produkt>();
+            foreach (var produkt in Produkty)
+            {
+                if (produkt.Cena < 100)
+                {
+                    tanieProdukty.Add(produkt);
+                }
+            }
+
+
+           var tanieProduktyLinq = Produkty.Where(p => p.Cena < 100).ToList();
+
+           var tanieProduktyLinqSorted = tanieProduktyLinq.OrderBy(p => p.Cena).ToList();
+
+           var elektronikaProdukty = Produkty.Where(p => p.Kategoria == "Elektronika").ToList();
+
+           var pierwszyProdukt = Produkty.FirstOrDefault(p => p.Kategoria == "Elektronika");
+
             DataContext = this;
         }
-
 
         private void Oblicz(object sender, RoutedEventArgs e)
 
@@ -127,6 +146,11 @@ namespace katalogproduktow
             p.Cena = cena;
             p.Ilosc = ilosc;
             WynikTextBlock.Text = $"Zapisano zmiany dla produktu: {p.Nazwa}";
+        }
+
+        private void LinqTest(object sender, RoutedEventArgs e)
+        {
+           string brakNaStanie = string.Join(", ", Produkty.Where(p => p.Ilosc == 0).Select(p => p.Nazwa));
         }
 
     }
