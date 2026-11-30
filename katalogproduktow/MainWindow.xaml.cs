@@ -150,7 +150,21 @@ namespace katalogproduktow
 
         private void LinqTest(object sender, RoutedEventArgs e)
         {
-           string brakNaStanie = string.Join(", ", Produkty.Where(p => p.Ilosc == 0).Select(p => p.Nazwa));
+            List<Produkt> braki = Produkty.Where(p => p.Ilosc == 0).ToList();
+            List<string> brakNazwy = braki.Select(p => p.Nazwa).ToList();
+            string brakNaStanie = string.Join(", ", brakNazwy);
+            
+            Produkt? zabawka = Produkty.FirstOrDefault(p => p.Kategoria == "Zabawki");
+
+            string zabawkwaNazwa = zabawka == null ? "Brak" : zabawka.Nazwa;
+
+            string finalnyTekst = String.Empty;
+            finalnyTekst += "Brak na stanie:" + brakNaStanie + "\n";
+            finalnyTekst += "Ilosc elektroniki:" + Produkty.Where(p => p.Kategoria == "Elektronika").Count() + "\n";
+            finalnyTekst += "Droższe niż 5000 zł: " + Produkty.Any(p => p.Cena > 5000) + "\n";
+            finalnyTekst += "Pierwsza zabawka: " + zabawkwaNazwa + "\n";
+
+            MessageBox.Show(finalnyTekst, "Wyniki LINQ", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
     }
