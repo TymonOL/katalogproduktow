@@ -216,4 +216,4 @@ namespace katalogproduktow
             }
         }
     }
-}
+} 
