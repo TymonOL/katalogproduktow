@@ -2,13 +2,16 @@ using System;
 using System.Windows;
 using System.Collections.ObjectModel;
 using System.Diagnostics.Eventing.Reader;
+using System.ComponentModel;
+using System.Windows.Data;
+
 
 namespace katalogproduktow
 {
     public partial class MainWindow : Window
     {
         public ObservableCollection<Produkt> Produkty { get; set; } = new ObservableCollection<Produkt>();
-
+        private ICollectionView widok;
         public MainWindow()
         {
             InitializeComponent();
@@ -16,6 +19,12 @@ namespace katalogproduktow
             KategorieComboBox.SelectedIndex = 0;
             Produkty.Add(new Produkt { Nazwa = "Laptop", Cena = 2500, Ilosc = 5, Kategoria = "Elektronika" });
             Produkty.Add(new Produkt { Nazwa = "Koszula", Cena = 120, Ilosc = 10, Kategoria = "Odzież" });
+            Produkty.Add(new Produkt { Nazwa = "Słuchawki", Cena = 2500, Ilosc = 5, Kategoria = "Elektronika" });
+            Produkty.Add(new Produkt { Nazwa = "Monitor", Cena = 2500, Ilosc = 5, Kategoria = "Elektronika" });
+            Produkty.Add(new Produkt { Nazwa = "Kurtka", Cena = 2500, Ilosc = 5, Kategoria = "Elektronika" });
+            Produkty.Add(new Produkt { Nazwa = "Lalka (powieść)", Cena = 2500, Ilosc = 5, Kategoria = "Elektronika" });
+            Produkty.Add(new Produkt { Nazwa = "Atlas świata", Cena = 2500, Ilosc = 5, Kategoria = "Elektronika" });
+            Produkty.Add(new Produkt { Nazwa = "Krzesło biurowe", Cena = 2500, Ilosc = 5, Kategoria = "Elektronika" });
             //ListaProduktów.ItemsSource = produkty;
 
 
@@ -38,8 +47,24 @@ namespace katalogproduktow
            var pierwszyProdukt = Produkty.FirstOrDefault(p => p.Kategoria == "Elektronika");
 
             DataContext = this;
+            widok = CollectionViewSource.GetDefaultView(Produkty);
+            widok.Filter = PasujeDoFiltra;
+            FiltrKategoriiComboBox.ItemsSource = new string[] { "Wszystkie", "Elektronika", "Odzież", "Książki", "Meble" };
+            FiltrKategoriiComboBox.SelectedIndex = 0;
         }
 
+        private bool PasujeDoFiltra(Object o)
+        {
+            if (o is not Produkt p) return false;
+            string szukanaNazwa = SzukajTextBox.Text.Trim().ToLower();
+            if (string.IsNullOrEmpty(szukanaNazwa)) return true;
+            return p.Nazwa.ToLower().Contains(szukanaNazwa);
+        }
+
+        private void SzukajTextBox_TextChanged(object sender, RoutedEventArgs e)
+        {
+            widok.Refresh();
+        }
         private void Oblicz(object sender, RoutedEventArgs e)
 
         {
