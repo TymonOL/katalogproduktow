@@ -57,8 +57,10 @@ namespace katalogproduktow
         {
             if (o is not Produkt p) return false;
             string szukanaNazwa = SzukajTextBox.Text.Trim().ToLower();
-            if (string.IsNullOrEmpty(szukanaNazwa)) return true;
-            return p.Nazwa.ToLower().Contains(szukanaNazwa);
+            bool nazwaPasuje = string.IsNullOrEmpty(szukanaNazwa) || p.Nazwa.ToLower().Contains(szukanaNazwa);
+            bool kategoriaPasuje = FiltrKategoriiComboBox.SelectedItem as string == "Wszystkie" ||
+                                         p.Kategoria == FiltrKategoriiComboBox.SelectedItem as string;
+            return nazwaPasuje && kategoriaPasuje;
         }
 
         private void SzukajTextBox_TextChanged(object sender, RoutedEventArgs e)
