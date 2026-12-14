@@ -1,8 +1,9 @@
 using System;
-using System.Windows;
 using System.Collections.ObjectModel;
-using System.Diagnostics.Eventing.Reader;
 using System.ComponentModel;
+using System.Diagnostics.Eventing.Reader;
+using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 
 
@@ -38,19 +39,21 @@ namespace katalogproduktow
             }
 
 
-           var tanieProduktyLinq = Produkty.Where(p => p.Cena < 100).ToList();
+            var tanieProduktyLinq = Produkty.Where(p => p.Cena < 100).ToList();
 
-           var tanieProduktyLinqSorted = tanieProduktyLinq.OrderBy(p => p.Cena).ToList();
+            var tanieProduktyLinqSorted = tanieProduktyLinq.OrderBy(p => p.Cena).ToList();
 
-           var elektronikaProdukty = Produkty.Where(p => p.Kategoria == "Elektronika").ToList();
+            var elektronikaProdukty = Produkty.Where(p => p.Kategoria == "Elektronika").ToList();
 
-           var pierwszyProdukt = Produkty.FirstOrDefault(p => p.Kategoria == "Elektronika");
+            var pierwszyProdukt = Produkty.FirstOrDefault(p => p.Kategoria == "Elektronika");
 
             DataContext = this;
             widok = CollectionViewSource.GetDefaultView(Produkty);
             widok.Filter = PasujeDoFiltra;
             FiltrKategoriiComboBox.ItemsSource = new string[] { "Wszystkie", "Elektronika", "Odzież", "Książki", "Meble" };
             FiltrKategoriiComboBox.SelectedIndex = 0;
+            SortowanieComboBox.ItemsSource = new string[] { "Brak", "Nazwa rosnąco", "Nazwa malejąco", "Cena rosnąco", "Cena malejąco" };
+            SortowanieComboBox.SelectedIndex = 0;
         }
 
         private bool PasujeDoFiltra(Object o)
@@ -154,7 +157,7 @@ namespace katalogproduktow
 
         private void PoleZaznaczone(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
-            if(ListaProduktów.SelectedItem is not Produkt p) return;
+            if (ListaProduktów.SelectedItem is not Produkt p) return;
             // tego juz nie musimy sprawdzac bo w if sprawdzamy czy jest to Produkt 
             //Produkt p = ListaProduktów.SelectedItem as Produkt;
             NazwaTextBox.Text = p.Nazwa;
@@ -165,7 +168,7 @@ namespace katalogproduktow
 
         private void Zapisz(object sender, RoutedEventArgs e)
         {
-           if(ListaProduktów.SelectedItem is not Produkt p) return;
+            if (ListaProduktów.SelectedItem is not Produkt p) return;
             if (!double.TryParse(CenaTextBox.Text, out double cena) || cena < 0) return;
             if (!int.TryParse(IloscTextBox.Text, out int ilosc) || ilosc < 0) return;
             string nazwa = NazwaTextBox.Text;
@@ -180,7 +183,7 @@ namespace katalogproduktow
             List<Produkt> braki = Produkty.Where(p => p.Ilosc == 0).ToList();
             List<string> brakNazwy = braki.Select(p => p.Nazwa).ToList();
             string brakNaStanie = string.Join(", ", brakNazwy);
-            
+
             Produkt? zabawka = Produkty.FirstOrDefault(p => p.Kategoria == "Zabawki");
 
             string zabawkwaNazwa = zabawka == null ? "Brak" : zabawka.Nazwa;
@@ -193,6 +196,24 @@ namespace katalogproduktow
 
             MessageBox.Show(finalnyTekst, "Wyniki LINQ", MessageBoxButton.OK, MessageBoxImage.Information);
         }
-
+        private void SortowanieComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (widok == null) return;
+            widok.SortDescriptions.Clear();
+            switch (SortowanieComboBox.SelectedItem as string)
+            {
+                case "Alfabetycznie":
+                    widok.SortDescriptions.Add(new SortDescription("Nazwa", ListSortDirection.Ascending));
+                    break;
+                case "Cena rosnąco":
+                    widok.SortDescriptions.Add(new SortDescription("Cena", ListSortDirection.Ascending));
+                    break;
+                case "Cena malejąco":
+                    widok.SortDescriptions.Add(new SortDescription("Cena", ListSortDirection.Descending));
+                    break;
+                default:
+                    break;
+            }
+        }
     }
 }
